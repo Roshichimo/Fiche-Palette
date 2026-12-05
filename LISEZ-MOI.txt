@@ -1,21 +1,7 @@
-FICHES PALETTE MOBILE V10
-
-PUBLICATION GITHUB PAGES
-1. Décompresser ce ZIP. Envoyer tous les fichiers de ce dossier à la racine du dépôt (y compris mobile-tools.js et sw.js).
-2. GitHub > Settings > Pages > Deploy from a branch > main / (root).
-3. Ouvrir le lien HTTPS, sur iPhone via Safari, puis Partager > Sur l'écran d'accueil.
-4. Importer séparément Base_metier_PRIVEE_V9.json via « Importer la base locale ». Ne jamais publier ce JSON, les fichiers métier ou les adresses professionnelles. Importer depuis un appareil autorisé. Les données sont mémorisées dans le navigateur, pas synchronisées ni chiffrées par l'application. Un site public doit être autorisé par votre entreprise.
-
-UTILISATION
-- Six profils : Kevin, Etienne, Yau, Franck, Lorenzo, Norbert (adresses dans le JSON privé, pas dans la page publique).
-- En Fiches palette, la case « Remplir la quantité avec le conditionnement SAP » est cochée par défaut pour une nouvelle palette. Si le conditionnement manque, la quantité reste vide. Les quantités manuelles ne sont pas écrasées.
-- Scanner avec la caméra : HTTPS et autorisation caméra. EAN-13, EAN-8, UPC-A via le lecteur local (UPC-A peut apparaître avec un zéro initial). Formats supplémentaires selon BarcodeDetector du navigateur. Le lecteur de secours nécessite un code net et presque horizontal ou vertical. Si échec, saisie manuelle ou douchette.
-- Télécharger PDF : fiche palette active ou tout le lot, format A4, portrait/paysage. Le PDF vectoriel reprend les données et le style général des fiches ; l'impression existante reste inchangée. Les PDF automatiques ne concernent pas les trois onglets d'étiquettes.
-- Envoyer PDF : sélectionner le profil, générer le PDF, puis envoyer directement via Microsoft 365 si configuré, sinon partager le PDF ou ouvrir un brouillon préadressé et joindre le PDF téléchargé.
-- Le partage iOS/Android ne préremplit pas nécessairement le destinataire. Un lien mailto ne peut pas ajouter automatiquement la pièce jointe.
-
-ENVOI DIRECT MICROSOFT 365 (OPTIONNEL, NON CONFIGURÉ)
-Demander au service informatique si l'usage Microsoft Graph est autorisé et si les boîtes utilisées sont hébergées sur Microsoft 365. L'administrateur doit enregistrer une application Entra ID de type Single-page application (SPA), idéalement monolocataire, avec URI de redirection HTTPS exacte affichée dans « Connexion mail » et la permission Microsoft Graph déléguée Mail.Send ; consentement selon la politique de l'entreprise. Aucun secret client n'est nécessaire ni ne doit être publié. Entrer le Tenant ID et Client ID dans « Connexion mail », cliquer sur Se connecter et autoriser la connexion professionnelle. La connexion utilise OAuth avec PKCE ; le jeton d'accès est uniquement en mémoire et expire. Aucun envoi sans action et confirmation de l'utilisateur. Après connexion, régénérer le PDF, puis envoyer. Si la connexion quitte l'application installée, tester dans Safari ou Chrome avec l'URL de redirection autorisée. Envoi direct limité aux PDF de 2,5 Mio. L'envoi utilise la boîte de l'utilisateur connecté (et non celle du profil destinataire). HTTP 202 signifie accepté par Graph, pas livraison garantie. Vérifier les éléments envoyés en cas de doute. Le bouton de déconnexion efface le jeton local, pas la session Microsoft globale.
-Documentation : https://learn.microsoft.com/fr-fr/graph/api/user-sendmail?view=graph-rest-1.0
-
-TESTS : syntaxe JavaScript et décodage de codes EAN synthétiques, génération du PDF de test. L'environnement de test bloque l'ouverture du navigateur ; caméra physique, PWA, import en navigateur et envoi réel restent à valider.
+V11 — Fiches Palette
+Publier uniquement les fichiers de ce ZIP à la racine du dépôt GitHub.
+La base JSON privée et Code_Fiche_Palette.gs ne doivent pas être publiés.
+Dans Apps Script : coller le code fourni séparément, exécuter initialiser, autoriser, noter la clé en privé, déployer en Application Web (Exécuter en tant que Moi ; accès Tout le monde). Copier URL /exec.
+Dans l’application : Réglages envoi PDF, saisir URL et clé, enregistrer. Importer la base privée existante si nécessaire.
+Sélectionner un profil, générer puis envoyer le PDF. Une fenêtre Google affiche le résultat ; fermer pour revenir. Si popups bloquées, la confirmation remplace la page. Aucun compte de messagerie requis pour les collègues.
+Limite 5 Mo/PDF et quota Google. Utiliser uniquement avec autorisation de l’entreprise. Ne pas publier la clé.
