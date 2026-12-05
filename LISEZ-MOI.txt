@@ -1,7 +1,8 @@
-V11 — Fiches Palette
-Publier uniquement les fichiers de ce ZIP à la racine du dépôt GitHub.
-La base JSON privée et Code_Fiche_Palette.gs ne doivent pas être publiés.
-Dans Apps Script : coller le code fourni séparément, exécuter initialiser, autoriser, noter la clé en privé, déployer en Application Web (Exécuter en tant que Moi ; accès Tout le monde). Copier URL /exec.
-Dans l’application : Réglages envoi PDF, saisir URL et clé, enregistrer. Importer la base privée existante si nécessaire.
-Sélectionner un profil, générer puis envoyer le PDF. Une fenêtre Google affiche le résultat ; fermer pour revenir. Si popups bloquées, la confirmation remplace la page. Aucun compte de messagerie requis pour les collègues.
-Limite 5 Mo/PDF et quota Google. Utiliser uniquement avec autorisation de l’entreprise. Ne pas publier la clé.
+V12.2 — Fiches Palette
+Publier UNIQUEMENT le contenu de ce ZIP à la racine du dépôt GitHub.
+La base métier intégrée est chiffrée AES-256-GCM avec la clé commune fournie par le propriétaire dans la conversation. La clé n’est pas incluse dans ce ZIP. Ne jamais la publier.
+Dans le projet Apps Script existant : Paramètres du projet > Propriétés du script > vérifier que CLE_ENVOI correspond à cette même clé. Si la propriété contient déjà cette valeur, ne rien modifier. Le nouveau lien /exec est déjà intégré. Vérifier que le déploiement utilise le code de diagnostic V12.2.
+Ouvrir https://roshichimo.github.io/Fiche-Palette/ après déploiement. Dans Activation / envoi PDF, saisir la clé commune une seule fois par appareil. La nouvelle URL est déjà configurée et la base se déverrouille automatiquement.
+Les boutons Envoyer PDF génèrent la fiche ou le lot, puis envoient via Gmail. La fenêtre Google indique le résultat réel.
+Le scan caméra et les autres onglets sont conservés. Une connexion Internet est nécessaire pour l’envoi.
+La clé est mémorisée sur l’appareil, et les personnes qui la possèdent peuvent lire la base. N’utiliser que sur des appareils autorisés et avec accord de l’entreprise. Ne pas publier de sauvegarde déchiffrée ni de clé.
