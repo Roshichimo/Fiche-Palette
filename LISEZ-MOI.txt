@@ -1,8 +1,11 @@
-V12.2 — Fiches Palette
-Publier UNIQUEMENT le contenu de ce ZIP à la racine du dépôt GitHub.
-La base métier intégrée est chiffrée AES-256-GCM avec la clé commune fournie par le propriétaire dans la conversation. La clé n’est pas incluse dans ce ZIP. Ne jamais la publier.
-Dans le projet Apps Script existant : Paramètres du projet > Propriétés du script > vérifier que CLE_ENVOI correspond à cette même clé. Si la propriété contient déjà cette valeur, ne rien modifier. Le nouveau lien /exec est déjà intégré. Vérifier que le déploiement utilise le code de diagnostic V12.2.
-Ouvrir https://roshichimo.github.io/Fiche-Palette/ après déploiement. Dans Activation / envoi PDF, saisir la clé commune une seule fois par appareil. La nouvelle URL est déjà configurée et la base se déverrouille automatiquement.
-Les boutons Envoyer PDF génèrent la fiche ou le lot, puis envoient via Gmail. La fenêtre Google indique le résultat réel.
-Le scan caméra et les autres onglets sont conservés. Une connexion Internet est nécessaire pour l’envoi.
-La clé est mémorisée sur l’appareil, et les personnes qui la possèdent peuvent lire la base. N’utiliser que sur des appareils autorisés et avec accord de l’entreprise. Ne pas publier de sauvegarde déchiffrée ni de clé.
+FICHES PALETTE V13 — Déploiement
+
+1. Publier les fichiers de cette archive à la racine du dépôt GitHub Fiche-Palette, en remplaçant les anciennes versions. Ne publier ni le code Google Apps Script, ni la clé commune, ni un export privé de la base. Supprimer l'ancien index.html.bak s'il avait été publié.
+2. Mettre à jour le code du projet Apps Script avec le fichier séparé Code_Fiche_Palette_V13.txt. Enregistrer, puis Déployer > Gérer les déploiements > crayon > Nouvelle version > Déployer. Conserver le déploiement existant et son URL. Ne pas modifier CLE_ENVOI. Les quatre nouveaux profils sont autorisés par ce nouveau code serveur.
+3. Après le déploiement GitHub Pages, fermer et rouvrir l'application ; actualiser la page. La clé déjà enregistrée reste valable. Si l'application la demande, saisir la même clé commune en privé.
+4. Test : ouvrir Devis, scanner 3596700104256, saisir 10 unités et une remise de 5 %. Prix total initial TTC 178,00 €, total remisé 169,10 €, marge estimée HT 6,22 € (TVA estimée à 20 %, PRMP + D3E 13,47 €). En remise montant de 10 € sur la ligne : total 168,00 €.
+5. Vérifier les dix profils et effectuer un envoi de test autorisé.
+
+Données : 16 493 références intégrées, 923 correspondances EAN/SAP/conditionnement, 918 EAN avec prix de vente exploitable dans synth_art.csv. La TVA n'est pas présente dans la source ; une valeur standard est estimée lorsqu'elle correspond au taux de marque source, sinon la saisir. Vérifier les prix et la TVA en magasin. Les prix de vente sont interprétés comme TTC, le PRMP + D3E comme coût HT. Les calculs de marge sont des estimations. Les prix ne sont pas synchronisés avec SAP. Les remises sont par ligne (montant total de ligne ou pourcentage). Le PDF estimatif ne contient aucun coût ni marge. Le devis reste en mémoire pendant la session ; un rechargement efface le devis en cours. Aucun poids.
+
+Conserver l'usage des données et de l'envoi Gmail dans le cadre autorisé par l'entreprise. La base chiffrée est déverrouillée localement avec la clé commune.
