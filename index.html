@@ -349,7 +349,7 @@ header.top .menu-box .base b{color:var(--ink)}
 .lines.plines td.acts{grid-area:a;align-self:center}
 .plines .acts .btn{padding:6px 8px}
 .plines .pmeta{grid-area:m;align-self:start;display:flex;flex-direction:column;gap:1px;padding-left:7px!important;font-size:12px;color:var(--muted);line-height:1.35}
-.plines .mono,.lines .mini-name{font-family:Consolas,ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.plines .code,.lines .mini-name{font-family:Consolas,ui-monospace,monospace;font-size:12px;color:var(--muted)}
 .lines .mini-name{padding:0 7px 2px}
 .plines .pcond{grid-area:c}.plines .pqty{grid-area:q}
 .plines .pcond label,.plines .pqty label{display:block;font-size:11px;font-weight:600;color:var(--muted)}
@@ -451,7 +451,7 @@ section.prev .ph h2,section.prev .ph .pc,.tag.empty{color:#4b5565}
 .hmain span{font-size:12.5px;color:var(--muted)}
 .hmain .sent{color:var(--ink)}
 .hrow .btn{flex:none;min-height:38px;padding:6px 12px}
-.mono{font-family:Consolas,ui-monospace,monospace}
+.code{font-family:Consolas,ui-monospace,monospace}
 #impMsg ul{margin:4px 0 12px;padding-left:20px;line-height:1.6;color:var(--ink)}
 #impMsg p{margin:8px 0}
 
@@ -540,6 +540,21 @@ html.dark .pwrap{box-shadow:0 4px 18px rgba(0,0,0,.6)}
 @media(max-width:1100px){html.dark section.prev .pf,html.dark .qbar{background:rgba(23,30,40,.97)}html.dark aside.lot{background:transparent}}
 @media(max-width:680px){html.dark #modeSeg{background:#0a0e14;border-color:var(--line)}html.dark .mseg button.on{background:transparent;color:var(--accent)}}
 }
+/* ---------- V16 : fiche individuelle ou groupée ---------- */
+@media screen{
+.grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.grp .hint{margin:0;flex:1 1 180px}
+@media(max-width:680px){.grp .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.grp .seg button{min-height:42px}.grp .hint{flex-basis:100%}}
+}
+@media screen{
+.plines.solo tr{grid-template-columns:minmax(0,1fr) 82px 100px;grid-template-areas:"d d d" "m c q"}
+.plines.solo .num{display:none}
+.plines.solo .pdes input{padding-right:44px}
+.lines.plines.solo td.acts{grid-area:d;justify-self:end;z-index:1}
+@media(max-width:680px){.acts2 .btn{font-size:14.5px;padding:8px 4px;white-space:nowrap}.plines.solo tr{grid-template-columns:minmax(0,1fr) 78px 96px}}
+}
+/* case emplacement vide : le libellé reste à gauche, la place pour écrire à droite */
+.fhead .emp.blank{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -579,8 +594,8 @@ html.dark .pwrap{box-shadow:0 4px 18px rgba(0,0,0,.6)}
     </div>
     <div class="list only-pal" id="lotList"></div>
     <div class="foot only-pal">
-      <button class="btn lot2" id="btnEmailLot">Envoyer tout le lot</button>
-      <button class="btn lot2" id="btnPrintLot">Imprimer tout le lot</button>
+      <button class="btn lot2" id="btnEmailOne">Envoyer cette fiche seule</button>
+      <button class="btn lot2" id="btnPrintOne">Imprimer cette fiche seule</button>
       <button class="btn small" id="btnClearLot">Vider le lot</button>
     </div>
   </aside>
@@ -592,7 +607,7 @@ html.dark .pwrap{box-shadow:0 4px 18px rgba(0,0,0,.6)}
       <div class="results" id="results"></div>
     </div>
     <div class="tools"><button class="btn dark" id="btnScan"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M13.500 9v6M16 9v6"/></svg><span>Scanner<span class="lg"> avec la caméra</span></span></button><button class="btn" id="btnRecent">Récents</button><button class="btn" id="btnManual">+ <span class="lg">Produit hors base</span><span class="sh">Hors base</span></button></div>
-    <div class="hint keys only-pal">Entrée dans la quantité, ou scan direct du produit suivant : il s’ajoute à la même palette.</div><div class="hint keys only-rack rack-hint">Enchaînez les scans : chaque produit s’ajoute à la planche.</div><div class="hint keys only-mini">Enchaînez les scans. Quantité vide = case à remplir à la main.</div>
+    <div class="hint keys only-pal">Scannez les produits à la suite, même si le curseur est dans la quantité.</div><div class="hint keys only-rack rack-hint">Enchaînez les scans : chaque produit s’ajoute à la planche.</div><div class="hint keys only-mini">Enchaînez les scans. Quantité vide = case à remplir à la main.</div>
 
 <div class="card only-quote" id="quotePanel">
  <div class="card-h"><h2>Devis · calcul interne</h2><button class="btn small" id="quoteClear" style="margin-left:auto">Vider le devis</button></div>
@@ -653,6 +668,7 @@ html.dark .pwrap{box-shadow:0 4px 18px rgba(0,0,0,.6)}
         <span style="margin-left:auto"></span>
         <button class="btn small" id="btnDup">Dupliquer</button>
       </div>
+      <div class="grp"><div class="seg" id="segGroup"><button type="button" data-g="0">Fiche individuelle</button><button type="button" data-g="1">Fiche groupée</button></div><span class="hint" id="grpHint"></span></div>
       <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="autoCondQty" checked> Remplir la quantité avec le conditionnement</label><div id="linesWrap"></div>
     </div>
 
@@ -663,13 +679,13 @@ html.dark .pwrap{box-shadow:0 4px 18px rgba(0,0,0,.6)}
           <label>Orientation</label>
           <div class="seg" id="segOri"><button data-v="landscape">Paysage</button><button data-v="portrait">Portrait</button></div>
         </div>
-        <div>
-          <label>Produits par page (palette multi)</label>
+        <div id="perPageBox">
+          <label>Produits par page</label>
           <select id="perPage"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
         </div>
         <div>
           <label>Emplacement / adresse</label>
-          <input id="fEmp" placeholder="ex. 491-03">
+          <input id="fEmp" placeholder="vide = à la main">
         </div>
         <div>
           <label>Édité par (initiales)</label>
@@ -1196,10 +1212,11 @@ html.dark .pwrap{box-shadow:0 4px 18px rgba(0,0,0,.6)}
   <ol>
     <li><b>Scanner</b> l'EAN du produit dans la barre de recherche (douchette ou saisie + Entrée). Le libellé s'affiche automatiquement.</li>
     <li><b>Saisir la quantité</b> présente sur la palette, puis Entrée.</li>
-    <li>Palette <b>multi-produits</b> : scanner le produit suivant, il s'ajoute sur la même fiche.</li>
+    <li><b>Produit suivant</b> : scannez-le, il a sa propre fiche. Pour mettre plusieurs produits sur une même fiche, choisissez <b>Fiche groupée</b> sur la palette, puis scannez.</li>
+    <li><b>Emplacement</b> : laissé vide, la case s'imprime blanche pour l'écrire à la main.</li>
     <li><b>Envoyer par mail</b> → choisir le destinataire, puis Envoyer. Disponible dans tous les onglets.</li>
     <li><b>Imprimer</b> → choisir l'imprimante, ou « Enregistrer au format PDF ». Format A4, marges : Aucune, échelle 100 %.</li>
-    <li>Plusieurs palettes à étiqueter : « + Nouvelle palette » pour chacune, puis « Envoyer tout le lot » ou « Imprimer tout le lot ».</li>
+    <li>Les boutons <b>Envoyer</b> et <b>Imprimer</b> prennent toutes les fiches du lot. Pour une seule : « cette fiche seule », sous la liste des palettes.</li>
   </ol>
   <p><b>Nouveau produit absent de la base</b> : bouton « + Produit hors base » (ou scan d'un code inconnu) → saisir EAN, intitulé et quantité. Le produit est mémorisé sur le poste.</p>
   <p><b>Étiquettes rack</b> (onglet en haut) : scanner les produits, choisir le format (170 × 65 mm, 4 par feuille, ou 70 × 35 mm, 24 par feuille), 1 étiquette ou une feuille complète par produit, ajuster le nombre si besoin, puis imprimer sur la planche autocollante A4. Feuille entamée : choisir la position de départ. Impression en « Taille réelle / 100 % », marges « Aucune ».</p>
@@ -1382,7 +1399,9 @@ let lot = [];
 try { lot = JSON.parse(lsGet(LS_LOT)||"[]") || []; } catch(e){ lot = []; }
 let cur = 0;
 const uid = () => Math.random().toString(36).slice(2,9);
-function newPal(){ return {id:uid(), lines:[], emp:"", com:"", ori:pref.ori, perPage:pref.perPage, autoCondQty:true}; }
+function newPal(){ return {id:uid(), lines:[], emp:"", com:"", ori:pref.ori, perPage:pref.perPage, autoCondQty:true, group:false}; }
+// V16 : une palette = une fiche. « Groupée » = plusieurs produits sur la même fiche, au choix pour chaque palette.
+lot.forEach(p => { if (p.group===undefined) p.group = p.lines.length>1; if (p.empAuto && p.emp===p.empAuto) p.emp = ""; delete p.empAuto; });
 if (!lot.length) lot.push(newPal());
 cur = lot.length-1;
 const P = () => lot[cur];
@@ -1416,6 +1435,7 @@ function save(){
 /* ---------------- UI : LOT ---------------- */
 function palType(p){ return p.lines.length===0 ? "empty" : p.lines.length===1 ? "mono" : "multi"; }
 const typeLbl = {empty:"VIDE", mono:"MONO", multi:"MULTI"};
+const fullPals = () => lot.filter(p=>p.lines.length);
 function renderLot(){
   const L = $("#lotList"); L.innerHTML = "";
   lot.forEach((p,i) => {
@@ -1423,16 +1443,17 @@ function renderLot(){
     const d = document.createElement("div");
     d.className = "pal"+(i===cur?" active":"");
     const sub = p.lines.length ? p.lines.map(l=>l.des).join(" · ") : "Aucun produit";
-    d.innerHTML = `<div class="t">Palette ${i+1} <span class="tag ${t}">${typeLbl[t]}${t==="multi"?" · "+p.lines.length:""}</span></div><div class="s">${esc((p.emp?p.emp+" — ":"")+sub)}</div><button class="btn ghost small x" title="Supprimer" aria-label="Supprimer la palette">✕</button>`;
+    d.innerHTML = `<div class="t">Palette ${i+1} <span class="tag ${t}">${p.group&&t!=="multi"?"GROUPÉE":typeLbl[t]}${t==="multi"?" · "+p.lines.length:""}</span></div><div class="s">${esc((p.emp?p.emp+" — ":"")+sub)}</div><button class="btn ghost small x" title="Supprimer" aria-label="Supprimer la palette">✕</button>`;
     d.onclick = e => { if (e.target.classList.contains("x")) return; cur = i; renderAll(); focusSearch(); };
     d.querySelector(".x").onclick = e => { e.stopPropagation(); const keep = P(); lot.splice(i,1); if (!lot.length) lot.push(newPal()); cur = lot.indexOf(keep); if (cur<0) cur = Math.min(i, lot.length-1); save(); renderAll();
       if (p.lines.length) offerUndo("Palette "+(i+1)+" supprimée", () => { goMode("pal"); if (lot.length===1 && !lot[0].lines.length) lot = []; lot.splice(Math.min(i,lot.length),0,p); cur = lot.indexOf(p); save(); renderAll(); }); };
     L.appendChild(d);
   });
-  const nPages = lot.reduce((a,p)=>a+(p.lines.length?pagesOf(p).length:0),0);
-  const pg = " ("+nPages+" page"+(nPages>1?"s":"")+")", many = lot.filter(p=>p.lines.length).length>1;
-  $("#btnPrintLot").textContent = "Imprimer tout le lot"+pg; $("#btnEmailLot").textContent = "Envoyer tout le lot"+pg;
-  $("#btnPrintLot").hidden = $("#btnEmailLot").hidden = !many;
+  // Boutons principaux : toutes les fiches du lot. À gauche : seulement celle qui est ouverte.
+  const n = fullPals().length;
+  $("#btnEmail").textContent = n>1 ? "Envoyer les "+n+" fiches" : "Envoyer par mail"; $("#btnPrint").textContent = n>1 ? "Imprimer les "+n+" fiches" : "Imprimer";
+  $("#btnPrintOne").hidden = $("#btnEmailOne").hidden = !(n>1 && P().lines.length);
+  const act = L.children[cur]; if (act && L.scrollHeight>L.clientHeight) { if (act.offsetTop-L.offsetTop<L.scrollTop) L.scrollTop = act.offsetTop-L.offsetTop; else if (act.offsetTop-L.offsetTop+act.offsetHeight>L.scrollTop+L.clientHeight) L.scrollTop = act.offsetTop-L.offsetTop+act.offsetHeight-L.clientHeight; }
 }
 
 /* ---------------- UI : ÉDITEUR ---------------- */
@@ -1440,19 +1461,22 @@ const short = s => { s = String(s||"Produit"); return s.length>28 ? s.slice(0,27
 function esc(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function renderEditor(){
   const p = P(), t = palType(p);
+  $("#segGroup").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.g==="1")===!!p.group));
+  $("#grpHint").textContent = p.group ? "Les prochains scans s’ajoutent à cette fiche." : "Chaque scan crée une nouvelle fiche.";
+  $("#perPageBox").hidden = !p.group;
   $("#palTitle").textContent = "Palette "+(cur+1);
   $("#palTag").innerHTML = `<span class="tag ${t}">${t==="empty"?"VIDE":t==="mono"?"MONO-PRODUIT":"MULTI-PRODUITS · "+p.lines.length+" réf."}</span>`;
   const W = $("#linesWrap");
   if (!p.lines.length){ W.innerHTML = '<div class="empty-lines">Scannez un code EAN pour ajouter le premier produit de la palette.</div>'; }
   else {
     const one = p.lines.length===1;
-    let h = '<table class="lines plines"><tbody>';
+    let h = '<table class="lines plines'+(one?" solo":"")+'"><tbody>';
     p.lines.forEach((l,i) => {
       const code = verifyLabel(l);
       h += `<tr data-i="${i}"><td class="num">${i+1}</td>
       <td class="pdes"><input class="des" value="${esc(l.des)}" maxlength="80" aria-label="Intitulé" title="${esc(l.des)}"></td>
       <td class="acts">${one?"":'<button class="btn ghost small up" title="Monter" aria-label="Monter">▲</button><button class="btn ghost small dn" title="Descendre" aria-label="Descendre">▼</button>'}<button class="btn ghost small rm" title="Retirer" aria-label="Retirer">✕</button></td>
-      <td class="pmeta"><span class="mono">${esc(l.ean)}</span>${code?`<span>${esc(code)}</span>`:""}${l.manual?'<span class="warn">hors base</span>':""}</td>
+      <td class="pmeta"><span class="code">${esc(l.ean)}</span>${code?`<span>${esc(code)}</span>`:""}${l.manual?'<span class="warn">hors base</span>':""}</td>
       <td class="pcond"><label>Cond.<input class="cond" inputmode="decimal" value="${esc(condition(l))}" placeholder="inconnu" title="Conditionnement (modifiable)"></label></td>
       <td class="pqty"><label>Quantité<input class="qty${l.qty===""?" missing":""}" inputmode="decimal" enterkeyhint="done" value="${esc(l.qty)}" placeholder="—"></label></td></tr>`;
     });
@@ -1465,7 +1489,7 @@ function renderEditor(){
       const q0 = l.qty, auto0 = l.qtyAuto;
       q.onkeydown = e => { if (e.key!=="Enter") return; e.preventDefault(); const sc = scanInQty(q.value); if (sc){ l.qty = sc.rest||q0; l.qtyAuto = sc.rest?false:auto0; save(); renderEditor(); addScan(sc.code); } else focusSearch(); };
       d.oninput = () => { l.des = d.value; changed(false); };
-      tr.querySelector(".rm").onclick = () => { const emp = p.emp; p.lines.splice(i,1); if (!p.lines.length && p.emp===p.empAuto) p.emp = ""; changed(true); offerUndo(short(l.des)+" retiré", () => { goMode("pal"); if (!lot.includes(p)) { if (lot.length===1 && !lot[0].lines.length) lot = []; lot.push(p); } cur = lot.indexOf(p); p.lines.splice(Math.min(i,p.lines.length),0,l); if (!p.emp) p.emp = emp; save(); renderAll(); }); };
+      tr.querySelector(".rm").onclick = () => { p.lines.splice(i,1); changed(true); offerUndo(short(l.des)+" retiré", () => { goMode("pal"); if (!lot.includes(p)) { if (lot.length===1 && !lot[0].lines.length) lot = []; lot.push(p); } cur = lot.indexOf(p); p.lines.splice(Math.min(i,p.lines.length),0,l); save(); renderAll(); }); };
       if (!one) tr.querySelector(".up").onclick = () => { if (i>0){ [p.lines[i-1],p.lines[i]]=[p.lines[i],p.lines[i-1]]; changed(true);} };
       if (!one) tr.querySelector(".dn").onclick = () => { if (i<p.lines.length-1){ [p.lines[i+1],p.lines[i]]=[p.lines[i],p.lines[i+1]]; changed(true);} };
     });
@@ -1489,12 +1513,20 @@ function addProduct(i){
   { const r=prod(i); remember(r.ean,r.des); }
   if(isQuote())return quoteAdd(prod(i));
   if (isLabels()) return addRack(prod(i));
-  const pr = prod(i), p = P();
-  const ex = p.lines.findIndex(l => l.ean===pr.ean);
+  const pr = prod(i), ex = P().group ? P().lines.findIndex(l => l.ean===pr.ean) : -1;
   if (ex>=0){ toast("Déjà sur la palette — quantité à ajuster"); focusQty(ex); return "dup"; }
+  const same = P().group ? 0 : lot.filter(x => !x.group && x.lines[0]?.ean===pr.ean).length, p = palForScan();
   const line={ean:pr.ean, des:pr.des, qty:"", sap:pr.sap, cat:pr.cat, manual:pr.custom||undefined}; applyAutoQty(p,line); p.lines.push(line);
-  if (!p.emp && pr.adr) p.emp = p.empAuto = pr.adr;
   changed(true); focusQty(p.lines.length-1);
+  if (same) toast("Ce produit a maintenant "+(same+1)+" fiches dans le lot");
+  return "ok";
+}
+/* Palette qui reçoit le produit scanné : celle ouverte si elle est groupée ou vide, sinon une nouvelle. */
+function palForScan(){
+  const p = P(); if (p.group || !p.lines.length) return p;
+  let k = lot.findIndex(x => !x.lines.length && !x.group);
+  if (k<0){ const n = newPal(); n.ori = p.ori; n.autoCondQty = p.autoCondQty; k = lot.push(n)-1; }
+  cur = k; return lot[k];
 }
 function eanCheck(d){
   if (!/^\d+$/.test(d)) return {ok:false, msg:"Chiffres uniquement."};
@@ -1549,8 +1581,7 @@ $("#mOk").onclick = () => {
     $("#mManual").classList.remove("open");
     addRack({ean, des, adr, qty, custom:true}); return;
   }
-  const p = P();
-  const ex = p.lines.findIndex(l => l.ean===ean);
+  const ex = P().group ? P().lines.findIndex(l => l.ean===ean) : -1, p = ex>=0 ? P() : palForScan();
   if (ex>=0){ p.lines[ex].des = des; if (qty) {p.lines[ex].qty = qty;p.lines[ex].qtyAuto=false;} }
   else {const line={ean,des,qty,manual:true,cat:"Hors base",qtyAuto:qty?false:undefined};applyAutoQty(p,line);p.lines.push(line);}
   if (!p.emp && adr) p.emp = adr;
@@ -1624,10 +1655,22 @@ $("#autoCondQty").onchange = e => { const p=P();p.autoCondQty=e.target.checked;p
 $("#fEmp").oninput = e => { P().emp = e.target.value; changed(false); };
 $("#fCom").oninput = e => { P().com = e.target.value; changed(false); };
 $("#fBy").oninput = e => { pref.by = e.target.value; changed(false); };
+$("#segGroup").onclick = e => {
+  const g = e.target.dataset.g; if (g===undefined) return; const p = P(), on = g==="1"; if (on===!!p.group) return;
+  p.group = on;
+  if (!on && p.lines.length>1){ // on sépare : une palette par produit, à la même place dans le lot
+    const all = p.lines, add = all.slice(1).map(l => ({...p, id:uid(), lines:[l]})); p.lines = [all[0]]; lot.splice(cur+1,0,...add); save(); renderAll();
+    offerUndo("Séparée en "+all.length+" fiches", () => { goMode("pal"); p.group = true; p.lines = all; lot = lot.filter(x => !add.includes(x)); if (!lot.includes(p)) lot.push(p); cur = lot.indexOf(p); save(); renderAll(); });
+    return;
+  }
+  save(); renderAll(); focusSearch();
+};
 $("#segOri").onclick = e => { const v = e.target.dataset.v; if (!v) return; P().ori = v; pref.ori = v; changed(true); };
 $("#perPage").onchange = e => { P().perPage = e.target.value; pref.perPage = e.target.value; changed(true); };
 $("#btnNew").onclick = () => { lot.push(newPal()); cur = lot.length-1; save(); renderAll(); focusSearch(); };
 $("#btnDup").onclick = () => { const c = JSON.parse(JSON.stringify(P())); c.id = uid(); c.lines.forEach(l=>{l.qty="";delete l.qtyAuto;applyAutoQty(c,l);}); lot.splice(cur+1,0,c); cur++; save(); renderAll(); toast("Palette dupliquée (quantités réinitialisées)"); };
+/* Retire du lot les palettes déjà transmises (annulable). */
+function clearPals(done){ const old = lot.filter(p=>done.includes(p)); if (!old.length) return; lot = lot.filter(p=>!done.includes(p)); if (!lot.length) lot = [newPal()]; cur = lot.length-1; save(); renderAll(); offerUndo("Lot vidé", () => { goMode("pal"); lot = old.concat(fullPals()); cur = 0; save(); renderAll(); }); }
 $("#btnClearLot").onclick = () => { const old = lot.filter(p=>p.lines.length); if (old.length && !confirm("Vider toutes les palettes du lot ?")) return; lot = [newPal()]; cur = 0; save(); renderAll(); focusSearch(); if (old.length) offerUndo("Lot vidé", () => { goMode("pal"); lot = old.concat(lot.filter(p=>p.lines.length)); cur = 0; save(); renderAll(); }); };
 
 /* ---------------- RENDU DES FICHES ---------------- */
@@ -1672,7 +1715,7 @@ function header(p, pgTxt, t){
   const now = new Date();
   const dt = now.toLocaleDateString("fr-FR");
   const lbl = t==="multi" ? `<div class="a">MULTI-PRODUITS</div><div class="b">${p.lines.length} RÉFÉRENCES · DÉPÔT 2411</div>` : `<div class="a">FICHE STOCK</div><div class="b">PALETTE MONO-PRODUIT · DÉPÔT 2411</div>`;
-  return `<div class="fhead"><div class="lbl">${lbl}</div><div class="emp">${p.emp?`<small>Empl.</small><span class="fit" data-max="10" data-min="4">${esc(p.emp)}</span>`:""}</div><div class="dt">${pgTxt?`<span class="pg">${pgTxt}</span>`:""}<span>${dt}</span></div></div>`;
+  return `<div class="fhead"><div class="lbl">${lbl}</div><div class="emp${p.emp?"":" blank"}"><small>Empl.</small>${p.emp?`<span class="fit" data-max="10" data-min="4">${esc(p.emp)}</span>`:""}</div><div class="dt">${pgTxt?`<span class="pg">${pgTxt}</span>`:""}<span>${dt}</span></div></div>`;
 }
 function footer(p, extra){
   const by = pref.by ? "Édité par "+esc(pref.by)+" · " : "";
@@ -1723,7 +1766,9 @@ function fitAll(root){
   root.querySelectorAll(".fit").forEach(el => {
     let lo = parseFloat(el.dataset.min), hi = parseFloat(el.dataset.max);
     const inner = el.firstElementChild && el.classList.contains("desig") ? el.firstElementChild : el;
-    const fits = () => inner.scrollWidth <= el.clientWidth+1 && inner.offsetHeight <= el.clientHeight+1 && el.scrollWidth <= el.clientWidth+1;
+    const side = el.classList.contains("qv") && el.closest(".page.mono,.page.multi") ? 2*96/25.4 : 0, rg = side ? document.createRange() : null; if (rg) rg.selectNodeContents(el);
+    const wide = () => { if (!rg) return true; const k = el.getBoundingClientRect().width/el.offsetWidth || 1; return rg.getBoundingClientRect().width/k <= el.clientWidth-2*side; };
+    const fits = () => wide() && inner.scrollWidth <= el.clientWidth+1 && inner.offsetHeight <= el.clientHeight+1 && el.scrollWidth <= el.clientWidth+1;
     el.style.fontSize = hi+"mm";
     if (fits()) return;
     for (let it=0; it<14; it++){ const m=(lo+hi)/2; el.style.fontSize = m+"mm"; if (fits()) lo=m; else hi=m; }
@@ -1735,8 +1780,8 @@ function renderPreview(){
   const box = $("#preview"); box.innerHTML = "";
   const p = P(), pages = buildPages(p);
   $("#pageCount").textContent = pages.length ? pages.length+" page"+(pages.length>1?"s":"")+" · A4 "+(p.ori==="portrait"?"portrait":"paysage") : "";
-  $("#btnPrint").disabled = $("#btnEmail").disabled = !pages.length;
-  const miss = p.lines.filter(l=>l.qty==="").length;
+  $("#btnPrint").disabled = $("#btnEmail").disabled = !fullPals().length;
+  const miss = fullPals().flatMap(x=>x.lines).filter(l=>l.qty==="").length;
   $("#warnbar").textContent = miss ? miss+" quantité"+(miss>1?"s":"")+" non saisie"+(miss>1?"s":"")+" → case vierge à l'impression" : "";
   if (!pages.length){ box.innerHTML = '<div style="color:var(--muted);text-align:center;padding:40px 10px">L\'aperçu apparaîtra dès le premier produit scanné.</div>'; return; }
   const avail = Math.max(240, box.clientWidth - 32);
@@ -1944,8 +1989,8 @@ function doPrint(pals){
   fitAll(area);
   setTimeout(()=>{ window.print(); }, 60);
 }
-$("#btnPrint").onclick = () => doPrint([P()]);
-$("#btnPrintLot").onclick = () => doPrint(lot.filter(p=>p.lines.length));
+$("#btnPrint").onclick = () => doPrint(fullPals());
+$("#btnPrintOne").onclick = () => doPrint([P()]);
 window.addEventListener("afterprint", () => { $("#printArea").innerHTML = ""; });
 
 /* ---------------- STOCKAGE LOCAL (IndexedDB) : base importée et documents envoyés ---------------- */
@@ -2122,7 +2167,7 @@ document.addEventListener("click",e=>{const m=$("#topMenu");if(m.open&&(!m.conta
 window.addEventListener("blur",()=>{$("#topMenu").open=false;});
 $("#btnHelp").onclick = () => $("#mHelp").classList.add("open");
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target===m || e.target.hasAttribute("data-close")) m.classList.remove("open"); }));
-let tt; function toast(m,undo){ if(quiet)return; const t = $("#toast"); t.textContent = m; t.classList.toggle("act",!!undo); if(undo){ const b=document.createElement("button"); b.type="button"; b.textContent="Annuler"; b.onclick=doUndo; t.appendChild(b); } t.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove("show"), undo?8000:2600); }
+let tt; function toast(m,undo,fn){ if(quiet)return; const t = $("#toast"); t.textContent = m; t.classList.toggle("act",!!undo); if(undo){ const b=document.createElement("button"); b.type="button"; b.textContent=fn?undo:"Annuler"; b.onclick=fn?()=>{ t.classList.remove("show","act"); fn(); }:doUndo; t.appendChild(b); } t.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove("show"), fn?20000:undo?8000:2600); }
 
 /* V15 : dernière suppression annulable (message pendant 8 s, puis flèche ↶ en haut) */
 let undoFn=null;
@@ -2146,7 +2191,7 @@ try{recent=(JSON.parse(lsGet(LS_RECENT)||'[]')||[]).filter(x=>x&&x.e).slice(0,40
 function remember(ean,des,unknown){recent=recent.filter(x=>noZero(x.e)!==noZero(ean));recent.unshift({e:String(ean),d:des||'',t:Date.now(),u:unknown?1:undefined});recent=recent.slice(0,40);lsSet(LS_RECENT,JSON.stringify(recent));}
 function when(t){const d=new Date(t),n=new Date(),h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),g=Math.round((day(n)-day(d))/864e5);return (g===0?'aujourd’hui':g===1?'hier':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))+' à '+h;}
 function showRecent(){
-  $('#recentList').innerHTML=recent.length?recent.map((x,i)=>{const k=findExact(x.e),un=k<0;return `<div class="hrow"><div class="hmain"><b>${esc(un?(x.d||'Produit inconnu'):prod(k).des)}</b><span><span class="mono">${esc(x.e)}</span> · ${when(x.t)}</span></div><button class="btn small" data-add="${i}">${un?'Saisir':'Ajouter'}</button></div>`;}).join(''):'<div class="empty-lines">Vos derniers produits scannés apparaîtront ici.</div>';
+  $('#recentList').innerHTML=recent.length?recent.map((x,i)=>{const k=findExact(x.e),un=k<0;return `<div class="hrow"><div class="hmain"><b>${esc(un?(x.d||'Produit inconnu'):prod(k).des)}</b><span><span class="code">${esc(x.e)}</span> · ${when(x.t)}</span></div><button class="btn small" data-add="${i}">${un?'Saisir':'Ajouter'}</button></div>`;}).join(''):'<div class="empty-lines">Vos derniers produits scannés apparaîtront ici.</div>';
   $('#recentClear').hidden=!recent.length;$('#recentHint').textContent=recent.length?'« Ajouter » le met dans l’onglet ouvert : '+($('#modeSeg .on .tl')?.textContent||'')+'.':'';$('#mRecent').classList.add('open');
 }
 $('#btnRecent').onclick=showRecent;
@@ -2164,7 +2209,7 @@ function scanHit(code){
   const k=findExact(code);
   if(!pref.scanLoop){stopCamera();scanFeedback(k>=0);if(k>=0)addProduct(k);else addManual(code);return false;}
   if(k<0){remember(code,'',true);scanLog.unshift({ok:false,name:code,note:'inconnu, à saisir dans «\u00a0Récents\u00a0»'});}
-  else{quiet=true;let r;try{r=addProduct(k);}finally{quiet=false;}scanLog.unshift({ok:r!=='dup',name:prod(k).des,note:r==='dup'?'déjà présent':r==='plus'?'+1':'ajouté'});}
+  else{quiet=true;let r;const p=P();try{r=pref.mode==='pal'&&!p.group&&p.lines[0]?.ean===prod(k).ean?'dup':addProduct(k);}finally{quiet=false;}scanLog.unshift({ok:r!=='dup',name:prod(k).des,note:r==='dup'?'déjà présent':r==='plus'?'+1':'ajouté'});}
   scanFeedback(k>=0);renderScanLog();return true;
 }
 function stopCamera(){scanSession++;clearTimeout(scanTimer);if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;$('#scanVideo').srcObject=null;$('#mScan').classList.remove('open');}
@@ -2241,15 +2286,17 @@ function locationPDF(){
 const PDF_KINDS={palette:'Fiche palette',rack:'Étiquettes rack',mini:'Mini fiches produit',emplacement:'Codes-barres emplacement',devis:'Devis'};
 let pdfPending=null,pdfKind='palette',pdfSum='',pdfDoc=null;
 function pdfTarget(){const p=mailProfiles.find(p=>p.id===activeMail),b=$('#pdfSend');b.disabled=!p;b.textContent=p?'Envoyer à '+p.name:'Choisissez un destinataire';}
-function openPDF(kind,make,sum='',doc=null){
+let sentPals=null; // palettes contenues dans le PDF en cours d'envoi
+function openPDF(kind,make,sum='',doc=null,pals=null){
   if(!baseUnlocked){showActivation('Activez d’abord l’application avec la clé commune.');return;}
   try{pdfPending=make();}catch(e){alert('PDF impossible : '+e.message);return;}
-  pdfKind=kind;pdfSum=sum;pdfDoc=doc;$('#pdfTitle').textContent=(doc?'Renvoyer : '+PDF_KINDS[kind].toLowerCase():PDF_KINDS[kind]+' par mail');$('#pdfInfo').textContent=(sum?sum+' · ':'')+pdfPending.name+' · '+Math.ceil(pdfPending.size/1024)+' Ko';
+  pdfKind=kind;pdfSum=sum;pdfDoc=doc;sentPals=pals;$('#pdfTitle').textContent=(doc?'Renvoyer : '+PDF_KINDS[kind].toLowerCase():PDF_KINDS[kind]+' par mail');$('#pdfInfo').textContent=(sum?sum+' · ':'')+pdfPending.name+' · '+Math.ceil(pdfPending.size/1024)+' Ko';
   showMail();$('#mPDF').classList.add('open');
 }
 const sumUp=l=>!l.length?'':short(l[0].des)+(l.length>1?' + '+pl(l.length-1,'produit','produits'):'');
-$('#btnEmail').onclick=()=>openPDF('palette',()=>palettePDF([P()]),(P().emp?P().emp+' — ':'')+sumUp(P().lines));
-$('#btnEmailLot').onclick=()=>openPDF('palette',()=>palettePDF(lot),pl(lot.filter(p=>p.lines.length).length,'palette','palettes')+' : '+sumUp(lot.flatMap(p=>p.lines)));
+const sendPals=l=>openPDF('palette',()=>palettePDF(l),(l.length>1?l.length+' fiches : ':l[0].emp?l[0].emp+' — ':'')+sumUp(l.flatMap(p=>p.lines)),null,l);
+$('#btnEmail').onclick=()=>sendPals(fullPals());
+$('#btnEmailOne').onclick=()=>sendPals([P()]);
 $('#btnEmailRack').onclick=()=>openPDF(isMini()?'mini':'rack',rackPDF,sumUp(rack)+' ('+pl(rackLabels().length,'étiquette','étiquettes')+')');
 window.fpSendLocation=()=>openPDF('emplacement',locationPDF,$('#locationWorkshop').contentDocument.getElementById('sheet-count').textContent);
 $('#pdfProfile').onchange=e=>{activeMail=e.target.value;storeMail();showMail();};
@@ -2278,7 +2325,7 @@ $('#pdfSend').onclick=async()=>{
  try{const bytes=new Uint8Array(await file.arrayBuffer());let str='';for(let i=0;i<bytes.length;i+=16384)str+=String.fromCharCode(...bytes.subarray(i,i+16384));
  const form=document.createElement('form');form.method='POST';form.action=c.url;form.target=popup&&!popup.closed?target:'_self';form.style.display='none';
  for(const [name,value] of Object.entries({cle:c.key,profil:p.id,pdf:btoa(str),type:pdfKind==='devis'?'devis':'palette',doc:pdfKind})){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);}
- save();await Promise.race([rememberDoc(bytes,p.name),new Promise(r=>setTimeout(r,1500))]);document.body.appendChild(form);form.submit();setTimeout(()=>form.remove(),1000);$('#mPDF').classList.remove('open');toast('Vérifiez la confirmation dans la fenêtre d’envoi.');
+ save();await Promise.race([rememberDoc(bytes,p.name),new Promise(r=>setTimeout(r,1500))]);document.body.appendChild(form);form.submit();setTimeout(()=>form.remove(),1000);$('#mPDF').classList.remove('open');const done=sentPals;if(done&&done.length>1)toast('Transmis. Vérifiez la confirmation.','Vider le lot',()=>{clearPals(done);});else toast('Vérifiez la confirmation dans la fenêtre d’envoi.');
  }catch(e){if(popup&&!popup.closed)popup.close();alert('Impossible de transmettre le PDF : '+e.message);}finally{gasSending=false;$('#pdfSend').disabled=false;}
 };
 

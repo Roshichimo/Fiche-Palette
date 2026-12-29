@@ -1,4 +1,4 @@
-const CACHE='fiches-palette-mobile-v15-0';
+const CACHE='fiches-palette-mobile-v16-0';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./mobile-tools.js?v=15','./base.dat'];
 const cached=k=>caches.open(CACHE).then(c=>c.match(k));
 self.addEventListener('install', e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
